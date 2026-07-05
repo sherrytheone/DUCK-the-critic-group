@@ -1,0 +1,2010 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>设计评审团原型</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef1ef;
+      --panel: #ffffff;
+      --panel-soft: #f6f8f7;
+      --ink: #16211f;
+      --muted: #66716e;
+      --line: #d8deda;
+      --accent: #146c61;
+      --accent-2: #d96b47;
+      --warn: #ad5b1a;
+      --danger: #b93435;
+      --blue-soft: #e8f3f6;
+      --green-soft: #eaf5ee;
+      --amber-soft: #f8eee0;
+      --red-soft: #fae7e8;
+      --shadow: 0 8px 24px rgba(29, 45, 40, .06);
+      --radius: 8px;
+      font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(250, 251, 250, .94);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: #163f39;
+      box-shadow: none;
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 0 0 auto;
+    }
+
+    .icon-btn, .primary-btn, .ghost-btn {
+      height: 36px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .icon-btn {
+      width: 36px;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--line);
+    }
+
+    .ghost-btn {
+      padding: 0 12px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .primary-btn {
+      padding: 0 15px;
+      color: #fff;
+      background: #163f39;
+      box-shadow: none;
+    }
+
+    .primary-btn:disabled {
+      opacity: .58;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .icon-btn:hover, .ghost-btn:hover, .primary-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(320px, 348px) minmax(390px, 1fr) minmax(310px, 370px);
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .left, .right {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 96px);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .panel-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .panel-body {
+      padding: 18px;
+      overflow: auto;
+    }
+
+    .field {
+      margin-bottom: 22px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 10px;
+      color: #344044;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .field-kicker b {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #e9eeeb;
+      color: #4d5b57;
+      font-size: 10px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      outline: 0;
+      transition: border .18s ease, box-shadow .18s ease;
+    }
+
+    .input, .select {
+      height: 38px;
+      padding: 0 10px;
+    }
+
+    .textarea {
+      min-height: 82px;
+      resize: vertical;
+      padding: 10px;
+      line-height: 1.5;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: rgba(23, 107, 135, .65);
+      box-shadow: 0 0 0 3px rgba(23, 107, 135, .13);
+    }
+
+    .upload {
+      border: 1px dashed #aeb8b2;
+      border-radius: var(--radius);
+      min-height: 116px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: #f8faf9;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload.dragging {
+      border-color: var(--accent);
+      background: var(--blue-soft);
+    }
+
+    .upload input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload svg {
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .upload strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .upload span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .sample-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .sample {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      padding: 7px;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .sample.active {
+      border-color: var(--accent);
+      background: #f2f8f6;
+      box-shadow: 0 0 0 2px rgba(20, 108, 97, .10);
+    }
+
+    .sample img {
+      width: 100%;
+      aspect-ratio: 78 / 92;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 5px;
+      border: 1px solid #edf0eb;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .sample span {
+      display: block;
+      font-size: 12px;
+      color: #344044;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .persona-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .persona {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 9px;
+      align-items: center;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      text-align: left;
+    }
+
+    .persona.active {
+      border-color: var(--accent-2);
+      background: var(--green-soft);
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: #edf2ee;
+      color: #2f5b42;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .persona strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .persona span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .check-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid #afbbb4;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: #fff;
+    }
+
+    .persona.active .check-dot {
+      border-color: var(--accent-2);
+      background: var(--accent-2);
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .role-card {
+      min-width: 0;
+      padding: 8px 6px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: #273033;
+      text-align: center;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .role-card.active {
+      border-color: #d96b47;
+      background: #fff7f3;
+      box-shadow: 0 0 0 2px rgba(217, 107, 71, .12);
+    }
+
+    .role-card:hover {
+      transform: translateY(-2px);
+      border-color: #aeb9b4;
+    }
+
+    .role-art {
+      display: block;
+      width: 76px;
+      height: 70px;
+      max-width: 100%;
+      margin: 0 auto 7px;
+      background-repeat: no-repeat;
+      background-size: 110px auto;
+      background-position: center -40px;
+      border-radius: 50%;
+      background-color: #f3f4f2;
+    }
+
+    .role-art.merchant { background-image: url("商家鸭.png"); }
+    .role-art.creator { background-image: url("达人鸭.png"); }
+    .role-art.consumer { background-image: url("消费者鸭.png"); }
+
+    .role-card strong {
+      display: block;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .subtype-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .subtype-chip {
+      min-height: 34px;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: #4b5659;
+      font-size: 12px;
+    }
+
+    .subtype-chip.active {
+      border-color: #146c61;
+      background: #eaf5f2;
+      color: #124c45;
+      font-weight: 700;
+    }
+
+    .custom-persona-fields {
+      display: none;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-top: 0;
+      border-radius: 0 0 7px 7px;
+      background: #f8faf8;
+    }
+
+    .custom-persona-fields.show {
+      display: grid;
+    }
+
+    .custom-persona-fields .textarea {
+      min-height: 92px;
+    }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid #edf0eb;
+      font-size: 13px;
+    }
+
+    .toggle-row:last-child {
+      border-bottom: 0;
+    }
+
+    .switch {
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background: #cbd4ce;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      top: 3px;
+      left: 3px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+      transition: left .18s ease;
+    }
+
+    .switch.on {
+      background: var(--accent);
+    }
+
+    .switch.on::after {
+      left: 21px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: calc(100vh - 96px);
+      overflow: hidden;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .tabs {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 7px;
+      background: #eef2ee;
+      gap: 3px;
+    }
+
+    .tab {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 5px;
+      color: #445054;
+      background: transparent;
+      font-size: 13px;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 5px rgba(0, 0, 0, .08);
+    }
+
+    .zoom {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .range {
+      width: 112px;
+      accent-color: var(--accent);
+    }
+
+    .preview-stage {
+      min-height: 0;
+      overflow: auto;
+      background:
+        linear-gradient(90deg, rgba(29,36,38,.045) 1px, transparent 1px),
+        linear-gradient(rgba(29,36,38,.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: grid;
+      place-items: start center;
+      padding: 28px 16px 34px;
+    }
+
+    .phone {
+      width: min(390px, 100%);
+      border-radius: 28px;
+      padding: 10px;
+      background: #172125;
+      box-shadow: 0 18px 50px rgba(22, 31, 34, .23);
+      transform-origin: top center;
+      transition: transform .18s ease;
+    }
+
+    .phone-screen {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #f8f8f8;
+      min-height: 650px;
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .phone-screen img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .empty-preview {
+      min-height: 650px;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .focus-ring {
+      position: absolute;
+      border: 2px solid rgba(185, 52, 53, .9);
+      border-radius: 12px;
+      background: rgba(185, 52, 53, .08);
+      box-shadow: 0 0 0 999px rgba(20, 28, 31, .15);
+      opacity: 0;
+      transform: scale(.96);
+      transition: opacity .35s ease, transform .35s ease;
+      pointer-events: none;
+    }
+
+    .focus-ring.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .pointer {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(23, 107, 135, .92);
+      box-shadow: 0 0 0 8px rgba(23, 107, 135, .18);
+      left: 50%;
+      top: 18%;
+      opacity: 0;
+      transition: left .6s ease, top .6s ease, opacity .2s ease;
+      pointer-events: none;
+    }
+
+    .pointer.show {
+      opacity: 1;
+    }
+
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+      background: var(--panel-soft);
+      min-width: 0;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .score-ring {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      background: conic-gradient(var(--accent) 82%, #e7ece7 0);
+      margin-left: auto;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .score-ring::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .score-ring strong {
+      position: relative;
+      z-index: 1;
+      font-size: 20px;
+    }
+
+    .summary {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .summary-text {
+      min-width: 0;
+    }
+
+    .summary-text h3 {
+      margin: 0 0 5px;
+      font-size: 15px;
+    }
+
+    .summary-text p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .progress {
+      height: 7px;
+      border-radius: 999px;
+      background: #e9eee9;
+      overflow: hidden;
+      margin-top: 11px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .section-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 9px;
+    }
+
+    .section-label h3 {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill.high { color: var(--danger); background: var(--red-soft); }
+    .pill.medium { color: var(--warn); background: var(--amber-soft); }
+    .pill.low { color: var(--accent-2); background: var(--green-soft); }
+    .pill.info { color: var(--accent); background: var(--blue-soft); }
+
+    .issue-list, .journey-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .issue {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .issue-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .issue h4 {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .issue p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .issue button {
+      margin-top: 9px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      color: var(--accent);
+      background: var(--blue-soft);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .journey {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .journey-index {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .journey strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    .journey span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: #1d2426;
+      color: #fff;
+      padding: 10px 13px;
+      border-radius: 7px;
+      box-shadow: 0 14px 36px rgba(0,0,0,.22);
+      font-size: 13px;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2;
+      stroke: currentColor;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    /* Notion-inspired product polish: structure first, decoration second. */
+    body {
+      background: #fff;
+    }
+
+    .topbar {
+      height: 54px;
+      padding: 0 16px;
+      background: rgba(255, 255, 255, .96);
+      border-color: #ececea;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      gap: 9px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      background: #20211f;
+    }
+
+    .brand-mark svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      display: none;
+    }
+
+    .icon-btn, .primary-btn, .ghost-btn {
+      height: 32px;
+      border-radius: 5px;
+      box-shadow: none;
+    }
+
+    .primary-btn {
+      background: #20211f;
+      padding: 0 13px;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: #373833;
+    }
+
+    .shell {
+      grid-template-columns: 332px minmax(390px, 1fr) 356px;
+      gap: 0;
+      padding: 0;
+      min-height: calc(100vh - 54px);
+    }
+
+    .panel {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .left, .right, .workspace {
+      min-height: calc(100vh - 54px);
+    }
+
+    .left {
+      background: #f7f7f5;
+      border-right: 1px solid #e7e7e4;
+    }
+
+    .right {
+      border-left: 1px solid #e7e7e4;
+      background: #fff;
+    }
+
+    .panel-head {
+      padding: 18px 18px 14px;
+      border-color: #e7e7e4;
+    }
+
+    .panel-title h2 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .panel-head p {
+      color: #696a65;
+      font-size: 12px;
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    .field {
+      margin-bottom: 24px;
+    }
+
+    .field-kicker b {
+      background: #e9e9e6;
+      color: #555650;
+    }
+
+    .role-grid {
+      gap: 8px;
+    }
+
+    .role-card {
+      padding: 8px 5px 10px;
+      border-color: transparent;
+      border-radius: 7px;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .role-card:hover {
+      transform: none;
+      border-color: #deded9;
+      background: rgba(255,255,255,.7);
+    }
+
+    .role-card.active {
+      border-color: #b8b8b2;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(15, 15, 15, .06);
+    }
+
+    .role-art {
+      width: 78px;
+      height: 72px;
+      background-size: 116px auto;
+      background-position: center -43px;
+      background-color: #efefec;
+    }
+
+    .role-card strong {
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .subtype-list {
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .subtype-chip {
+      min-height: 32px;
+      padding: 6px 10px;
+      border-color: #deded9;
+      border-radius: 5px;
+      background: rgba(255,255,255,.65);
+      color: #565751;
+    }
+
+    .subtype-chip:hover {
+      background: #fff;
+      border-color: #c8c8c2;
+    }
+
+    .subtype-chip.active {
+      border-color: #20211f;
+      background: #20211f;
+      color: #fff;
+    }
+
+    .upload {
+      min-height: 104px;
+      padding: 14px;
+      border-color: #c9c9c4;
+      border-radius: 7px;
+      background: rgba(255,255,255,.72);
+    }
+
+    .upload:hover {
+      border-color: #8e8f89;
+      background: #fff;
+    }
+
+    .upload svg {
+      color: #595a55;
+      margin-bottom: 6px;
+    }
+
+    .sample-grid {
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .sample {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      min-height: 52px;
+      padding: 5px;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .sample:hover {
+      background: rgba(255,255,255,.7);
+    }
+
+    .sample.active {
+      border-color: #b8b8b2;
+      background: #fff;
+      box-shadow: none;
+    }
+
+    .sample img {
+      width: 40px;
+      height: 40px;
+      margin: 0;
+      aspect-ratio: 1;
+      border-radius: 4px;
+      border: 0;
+    }
+
+    .sample span {
+      font-weight: 600;
+    }
+
+    .canvas-toolbar {
+      min-height: 48px;
+      padding: 8px 12px;
+      border-color: #e7e7e4;
+      border-radius: 0;
+    }
+
+    .tabs {
+      padding: 2px;
+      border-radius: 5px;
+      background: #f1f1ef;
+    }
+
+    .tab {
+      height: 28px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .tab.active {
+      box-shadow: 0 1px 2px rgba(15,15,15,.08);
+    }
+
+    .preview-stage {
+      background: #f4f4f2;
+      padding: 24px 16px 32px;
+    }
+
+    .phone {
+      padding: 8px;
+      border-radius: 25px;
+      background: #20211f;
+      box-shadow: 0 10px 24px rgba(15,15,15,.14);
+    }
+
+    .phone-screen {
+      border-radius: 18px;
+    }
+
+    .status-strip {
+      gap: 0;
+      padding: 0;
+      border-color: #e7e7e4;
+    }
+
+    .metric {
+      padding: 13px 14px;
+      border: 0;
+      border-right: 1px solid #e7e7e4;
+      border-radius: 0;
+      background: #fff;
+    }
+
+    .metric:last-child {
+      border-right: 0;
+    }
+
+    .metric span {
+      color: #777872;
+    }
+
+    .metric strong {
+      font-size: 17px;
+    }
+
+    .summary {
+      padding: 16px 18px;
+      border-color: #e7e7e4;
+    }
+
+    .summary-text h3 {
+      font-size: 14px;
+    }
+
+    .summary-text p {
+      color: #696a65;
+      font-size: 12px;
+    }
+
+    .score-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 6px;
+      background: #f1f1ef !important;
+      color: #20211f;
+    }
+
+    .score-ring::after {
+      display: none;
+    }
+
+    .score-ring strong {
+      font-size: 17px;
+    }
+
+    .progress {
+      height: 4px;
+      background: #e7e7e4;
+    }
+
+    .progress span {
+      background: #20211f;
+    }
+
+    .right .panel-body {
+      padding: 0 18px 20px;
+    }
+
+    .section-label {
+      margin: 18px 0 8px;
+    }
+
+    .issue-list, .journey-list {
+      gap: 0;
+    }
+
+    .issue {
+      padding: 12px 0;
+      border: 0;
+      border-bottom: 1px solid #ececea;
+      border-radius: 0;
+    }
+
+    .issue button {
+      min-height: 30px;
+      color: #20211f;
+      background: #f1f1ef;
+    }
+
+    .journey {
+      padding: 9px 0;
+    }
+
+    .journey-index {
+      border-radius: 5px;
+      color: #20211f;
+      background: #e9e9e6;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid #2383e2;
+      outline-offset: 2px;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    @media (max-width: 1180px) {
+      .shell {
+        grid-template-columns: 280px minmax(360px, 1fr);
+      }
+
+      .right {
+        grid-column: 1 / -1;
+        min-height: auto;
+      }
+
+      .right .panel-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .right .summary,
+      .right .status-strip {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .topbar {
+        min-height: 54px;
+        padding: 8px 10px;
+        align-items: center;
+      }
+
+      .brand p {
+        white-space: normal;
+      }
+
+      .top-actions .ghost-btn {
+        display: none;
+      }
+
+      .shell {
+        grid-template-columns: 1fr;
+        padding: 0;
+      }
+
+      .left, .workspace, .right {
+        border: 0;
+        border-bottom: 1px solid #e7e7e4;
+      }
+
+      .left, .workspace, .right {
+        min-height: auto;
+      }
+
+      .canvas-toolbar {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .preview-stage {
+        padding: 16px 10px 24px;
+      }
+
+      .right .panel-body {
+        display: block;
+      }
+
+      .status-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .role-card, .subtype-chip, .sample,
+      .icon-btn, .primary-btn, .issue button {
+        min-height: 44px;
+      }
+
+      .role-art {
+        width: 72px;
+        height: 68px;
+      }
+
+      .metric {
+        padding: 12px 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><path d="M16 15l2 2 4-5"/></svg>
+        </div>
+        <div>
+          <h1>设计评审团</h1>
+          <p>让虚拟用户先替真实用户走一遍关键路径</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="resetBtn" title="重置评审" aria-label="重置评审">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>
+        </button>
+        <button class="ghost-btn" id="exportBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          导出报告
+        </button>
+        <button class="primary-btn" id="runBtn">
+          <svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+          开始模拟
+        </button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <aside class="panel left">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>创建体验诊断</h2>
+            <span class="pill info">AI 评审</span>
+          </div>
+          <p>设定体验者身份，再选择需要诊断的设计稿。</p>
+        </div>
+        <div class="panel-body">
+          <input type="hidden" id="taskName" value="设计稿体验诊断">
+          <input type="hidden" id="goal" value="判断用户能否理解页面并顺利完成下一步">
+
+          <div class="field">
+            <label class="field-kicker"><b>01</b>选择体验角色</label>
+            <div class="role-grid" id="roleGrid">
+              <button class="role-card active" data-role="merchant" aria-pressed="true">
+                <span class="role-art merchant" aria-hidden="true"></span>
+                <strong>商家鸭</strong>
+              </button>
+              <button class="role-card" data-role="creator" aria-pressed="false">
+                <span class="role-art creator" aria-hidden="true"></span>
+                <strong>达人鸭</strong>
+              </button>
+              <button class="role-card" data-role="consumer" aria-pressed="false">
+                <span class="role-art consumer" aria-hidden="true"></span>
+                <strong>消费者鸭</strong>
+              </button>
+            </div>
+            <div class="subtype-list" id="subtypeList" aria-label="角色小类"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-kicker"><b>02</b>选择设计稿</label>
+            <div class="upload" id="dropZone">
+              <input id="fileInput" type="file" accept="image/*">
+              <div>
+                <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
+                <strong>点击或拖入图片</strong>
+                <span>支持 PNG/JPG，上传后会替换中间预览</span>
+              </div>
+            </div>
+            <div class="sample-grid">
+              <button class="sample active" data-src="新手开播准备.png" data-name="Before" data-task="新手开播准备评审">
+                <img src="新手开播准备.png" alt="Before 设计稿">
+                <span>Before</span>
+              </button>
+              <button class="sample" data-src="直播模版.png" data-name="After" data-task="直播模板开播评审">
+                <img src="直播模版.png" alt="After 设计稿">
+                <span>After</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel workspace">
+        <div class="canvas-toolbar">
+          <div class="tabs" role="tablist" aria-label="预览模式">
+            <button class="tab active" data-tab="design">设计稿</button>
+            <button class="tab" data-tab="path">模拟路径</button>
+            <button class="tab" data-tab="markup">问题标注</button>
+          </div>
+          <div class="zoom">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <input class="range" id="zoomRange" type="range" min="70" max="120" value="100">
+            <span id="zoomValue">100%</span>
+          </div>
+        </div>
+        <div class="preview-stage">
+          <div class="phone" id="phone">
+            <div class="phone-screen" id="screen">
+              <img id="previewImage" src="新手开播准备.png" alt="当前设计稿预览">
+              <div class="focus-ring" id="focusRing"></div>
+              <div class="pointer" id="pointer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel right">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>评审结果</h2>
+            <span class="pill medium" id="reviewState">待模拟</span>
+          </div>
+          <p>模拟完成后，这里会沉淀可执行的问题、证据和修改建议。</p>
+        </div>
+
+        <div class="status-strip">
+          <div class="metric"><span>有效性</span><strong id="metricValue">--</strong></div>
+          <div class="metric"><span>易用性</span><strong id="metricUsability">--</strong></div>
+          <div class="metric"><span>美观度</span><strong id="metricBeauty">--</strong></div>
+        </div>
+
+        <div class="summary">
+          <div class="summary-text">
+            <h3 id="summaryTitle">等待虚拟用户开始</h3>
+            <p id="summaryText">选择角色后点击开始模拟，系统会观察用户是否理解页面、能否顺利继续。</p>
+            <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+          </div>
+          <div class="score-ring" id="scoreRing"><strong id="scoreText">--</strong></div>
+        </div>
+
+        <div class="panel-body">
+          <div>
+            <div class="section-label">
+              <h3>关键问题</h3>
+              <span class="pill high" id="issueCount">0 项</span>
+            </div>
+            <div class="issue-list" id="issueList">
+              <article class="issue">
+                <div class="issue-head">
+                  <h4>尚未生成问题</h4>
+                  <span class="pill info">提示</span>
+                </div>
+                <p>开始模拟后，问题会按严重程度排列，并能在设计稿上定位。</p>
+              </article>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">
+              <h3>用户路径</h3>
+              <span class="pill info" id="stepCount">0 步</span>
+            </div>
+            <div class="journey-list" id="journeyList">
+              <div class="journey">
+                <span class="journey-index">1</span>
+                <span><strong>准备中</strong><span>等待选择设计稿与画像。</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const data = {
+      newbie: {
+        label: "新用户",
+        scores: [74, 68, 82],
+        summary: "新用户能感知页面有活动或直播相关入口，但对主按钮含义和收益理解仍需要二次判断。",
+        issues: [
+          ["high", "主行动按钮的收益表达不够直接", "用户看到按钮后知道可以继续，但不确定继续后会获得什么。建议把按钮文案从动作导向改为结果导向，并补充一句短收益。", { x: 47, y: 78, w: 42, h: 7 }],
+          ["medium", "页面首屏信息层级略拥挤", "标题、规则和运营信息的视觉重量接近，新用户会先扫到装饰和标签，再回到主任务。建议降低辅助标签对比度。", { x: 7, y: 18, w: 86, h: 18 }],
+          ["low", "信任线索可以更靠近转化区", "活动说明与按钮之间缺少临门一脚的信任证据，例如参与人数、权益保障或可撤销提示。", { x: 14, y: 66, w: 72, h: 11 }]
+        ],
+        journey: [
+          ["识别页面主题", "用户先扫顶部标题和主视觉，判断这是直播活动入口。"],
+          ["寻找下一步", "视线下移到按钮区域，但对点击后的结果有轻微迟疑。"],
+          ["核对风险", "用户回看规则说明，确认是否需要成本或额外配置。"],
+          ["尝试继续", "如果按钮收益更清晰，继续意愿会明显提升。"]
+        ]
+      },
+      busy: {
+        label: "高频运营",
+        scores: [81, 76, 79],
+        summary: "高频运营能快速理解主流程，但希望更快看到可复用模板、批量能力和状态反馈。",
+        issues: [
+          ["medium", "模板效率信息露出偏晚", "运营用户最关心能否复用和节省时间，建议在首屏行动区直接呈现模板数量或最近使用。", { x: 10, y: 58, w: 80, h: 13 }],
+          ["medium", "状态反馈缺少操作确定感", "如果点击进入后需要等待，建议提前说明预计步骤，降低重复点击和退出概率。", { x: 18, y: 78, w: 64, h: 8 }],
+          ["low", "次要入口可合并", "多个近似入口会增加扫描成本，可以合并为更多操作菜单或二级抽屉。", { x: 74, y: 12, w: 17, h: 8 }]
+        ],
+        journey: [
+          ["快速扫描入口", "用户优先寻找创建、复用、管理等高频动作。"],
+          ["判断效率收益", "对能否直接套用模板、减少配置步骤非常敏感。"],
+          ["确认当前状态", "需要知道自己是否已满足开播或发布条件。"],
+          ["进入配置", "路径整体可走通，但还可以减少来回确认。"]
+        ]
+      },
+      careful: {
+        label: "谨慎决策者",
+        scores: [69, 72, 84],
+        summary: "谨慎用户认可页面质感，但会因为规则、边界条件和结果预期不够明确而放慢决策。",
+        issues: [
+          ["high", "规则说明缺少边界条件", "用户会追问适用范围、失败后果和是否可撤回。建议把关键限制放在按钮附近，而不是藏在长说明里。", { x: 9, y: 63, w: 82, h: 15 }],
+          ["medium", "价格或权益信息需要更可核对", "涉及利益点时，建议使用明确数字和可追溯说明，减少模糊形容词。", { x: 13, y: 35, w: 74, h: 13 }],
+          ["low", "视觉质感稳定但情绪偏单一", "整体完成度较好，可通过更清晰的对比关系提升行动区的确定性。", { x: 18, y: 22, w: 64, h: 22 }]
+        ],
+        journey: [
+          ["理解价值", "用户能感知页面提供直播或活动能力。"],
+          ["寻找限制条件", "开始查找费用、权限、失败处理和退出方式。"],
+          ["比较收益与风险", "如果信息不够具体，会暂缓操作。"],
+          ["条件满足后继续", "补足规则后，用户愿意进入下一步。"]
+        ]
+      },
+      custom: {
+        label: "自定义用户",
+        scores: [70, 70, 70],
+        summary: "模型暂未返回，当前展示角色诊断占位结果。",
+        issues: [["low", "等待模型诊断", "角色画像已经准备好，请稍后重新开始诊断。", { x: 20, y: 70, w: 60, h: 8 }]],
+        journey: [["角色已选择", "系统会按已选角色大类和小类体验设计稿。"]]
+      }
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const previewImage = $("#previewImage");
+    const focusRing = $("#focusRing");
+    const pointer = $("#pointer");
+    const progressBar = $("#progressBar");
+    const toast = $("#toast");
+    const API_BASE_URL = "http://127.0.0.1:4175";
+    const roleProfiles = {
+      merchant: { label: "商家鸭", types: ["中小商家", "连锁商家", "本地商户"] },
+      creator: { label: "达人鸭", types: ["新手达人", "低等级达人", "高等级达人"] },
+      consumer: { label: "消费者鸭", types: ["品质消费", "内容种草", "价格敏感"] }
+    };
+    let activeRole = "merchant";
+    let selectedRoleTypes = new Set([roleProfiles.merchant.types[0]]);
+    let activePersona = "custom";
+    let activeIssueIndex = 0;
+    let running = false;
+    let currentImagePath = "新手开播准备.png";
+
+    function iconCheck() {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function setFocus(box) {
+      const screen = $("#screen");
+      const width = screen.clientWidth;
+      const height = screen.clientHeight;
+      focusRing.style.left = `${box.x}%`;
+      focusRing.style.top = `${box.y}%`;
+      focusRing.style.width = `${box.w}%`;
+      focusRing.style.height = `${box.h}%`;
+      pointer.style.left = `${Math.min(92, box.x + box.w - 2)}%`;
+      pointer.style.top = `${Math.min(94, box.y + box.h + 2)}%`;
+      focusRing.classList.add("show");
+      pointer.classList.add("show");
+      screen.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      void width + height;
+    }
+
+    function normalizeClientReport(report) {
+      const fallback = data[activePersona];
+      const issues = (report.issues || []).map((issue) => {
+        if (Array.isArray(issue)) {
+          return {
+            severity: issue[0],
+            title: issue[1],
+            detail: issue[2],
+            box: issue[3]
+          };
+        }
+        return issue;
+      });
+      const journey = (report.journey || []).map((step) => {
+        if (Array.isArray(step)) {
+          step = { title: step[0], detail: step[1] };
+        }
+        const title = String(step.title || "观察步骤");
+        const detail = String(step.detail || "");
+        const compact = (value) => value.toLowerCase().replace(/[\W_]/g, "");
+        const left = compact(title);
+        const right = compact(detail);
+        const duplicate = left && right && (
+          left.includes(right) || right.includes(left) ||
+          [...new Set(left)].filter(char => right.includes(char)).length / Math.max(1, new Set(left + right).size) >= 0.72
+        );
+        return { ...step, title, detail: duplicate ? "" : detail };
+      });
+      return {
+        label: report.label || fallback.label,
+        summary: report.summary || fallback.summary,
+        scores: report.scores || fallback.scores,
+        issues: issues.length ? issues : fallback.issues.map((issue) => ({
+          severity: issue[0],
+          title: issue[1],
+          detail: issue[2],
+          box: issue[3]
+        })),
+        journey: journey.length ? journey : fallback.journey.map((step) => ({
+          title: step[0],
+          detail: step[1]
+        })),
+        source: report.source || "mock"
+      };
+    }
+
+    function renderReport(reportInput) {
+      const report = normalizeClientReport(typeof reportInput === "string" ? data[reportInput] : reportInput);
+      const average = Math.round(report.scores.reduce((sum, item) => sum + item, 0) / report.scores.length);
+      $("#metricValue").textContent = report.scores[0];
+      $("#metricUsability").textContent = report.scores[1];
+      $("#metricBeauty").textContent = report.scores[2];
+      $("#scoreText").textContent = average;
+      $("#scoreRing").style.background = `conic-gradient(var(--accent) ${average}%, #e7ece7 0)`;
+      $("#summaryTitle").textContent = `${report.label}模拟完成`;
+      $("#summaryText").textContent = report.summary;
+      $("#reviewState").textContent = report.source === "ark" ? "模型生成" : "演示数据";
+      $("#reviewState").className = report.source === "ark" ? "pill low" : "pill info";
+      $("#issueCount").textContent = `${report.issues.length} 项`;
+      $("#stepCount").textContent = `${report.journey.length} 步`;
+      progressBar.style.transform = "scaleX(1)";
+
+      $("#issueList").innerHTML = report.issues.map((issue, index) => `
+        <article class="issue">
+          <div class="issue-head">
+            <h4>${issue.title}</h4>
+            <span class="pill ${issue.severity}">${issue.severity === "high" ? "高" : issue.severity === "medium" ? "中" : "低"}</span>
+          </div>
+          <p>${issue.detail}</p>
+          <button data-issue="${index}">定位问题</button>
+        </article>
+      `).join("");
+
+      $("#journeyList").innerHTML = report.journey.map((step, index) => `
+        <div class="journey">
+          <span class="journey-index">${index + 1}</span>
+          <span><strong>${step.title}</strong>${step.detail ? `<span>${step.detail}</span>` : ""}</span>
+        </div>
+      `).join("");
+
+      $$("#issueList button").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeIssueIndex = Number(button.dataset.issue);
+          setFocus(report.issues[activeIssueIndex].box);
+        });
+      });
+
+      setFocus(report.issues[0].box);
+    }
+
+    function getEnabledDimensions() {
+      const enabled = $$(".toggle-row").filter((row) => row.querySelector(".switch").classList.contains("on"))
+        .map((row) => row.childNodes[0].textContent.trim())
+        .filter(Boolean);
+      return enabled.length ? enabled : ["有效性", "易用性", "美观度", "转化风险"];
+    }
+
+    async function getCurrentImageDataUrl() {
+      if (previewImage.src.startsWith("data:")) {
+        return previewImage.src;
+      }
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.src = previewImage.src;
+      if (!image.complete) {
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("当前图片读取失败，请重新选择设计稿"));
+        });
+      }
+      if (!image.naturalWidth || !image.naturalHeight) {
+        throw new Error("当前图片还没有加载完成，请稍后重试");
+      }
+      const canvas = document.createElement("canvas");
+      const maxLongSide = 1400;
+      const scale = Math.min(1, maxLongSide / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.round(image.naturalWidth * scale);
+      canvas.height = Math.round(image.naturalHeight * scale);
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.86);
+    }
+
+    async function requestModelReport() {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 16000);
+      const requestBody = {
+        taskName: $("#taskName").value,
+        goal: $("#goal").value,
+        persona: activePersona,
+        dimensions: getEnabledDimensions()
+      };
+      const role = roleProfiles[activeRole];
+      const selectedTypes = [...selectedRoleTypes];
+      requestBody.customPersonaName = `${role.label}·${selectedTypes.join("+")}`;
+      requestBody.customPersona = `用户属于${role.label}，具体类型为${selectedTypes.join("、")}。请同时体现这些类型的目标、经验和顾虑。`;
+      if (currentImagePath) {
+        requestBody.imagePath = currentImagePath;
+      } else {
+        requestBody.imageDataUrl = await getCurrentImageDataUrl();
+      }
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/review`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(requestBody),
+          signal: controller.signal
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.detail || payload.error || "模型请求失败");
+        }
+        return payload.report;
+      } catch (error) {
+        if (error.name === "AbortError") {
+          throw new Error("快速诊断超过 16 秒，已自动停止，请重试");
+        }
+        throw error;
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }
+
+    async function runSimulation() {
+      if (running) return;
+      if (!selectedRoleTypes.size) {
+        showToast("请至少选择一个角色小类");
+        return;
+      }
+      running = true;
+      $("#runBtn").disabled = true;
+      $("#reviewState").textContent = "模拟中";
+      $("#reviewState").className = "pill medium";
+      $("#summaryTitle").textContent = "正在请求真实模型";
+      $("#summaryText").textContent = "正在快速扫描设计稿，预计 5-10 秒生成结果。";
+      $("#issueList").innerHTML = "";
+      $("#journeyList").innerHTML = "";
+      focusRing.classList.remove("show");
+      pointer.classList.add("show");
+
+      let progress = 0;
+      const moves = [[50, 18], [42, 34], [62, 52], [50, 74], [72, 83]];
+      const timer = window.setInterval(() => {
+        progress = Math.min(progress + 8, 92);
+        const move = moves[Math.min(moves.length - 1, Math.floor(progress / 20) - 1)];
+        if (move) {
+          pointer.style.left = `${move[0]}%`;
+          pointer.style.top = `${move[1]}%`;
+        }
+        progressBar.style.transform = `scaleX(${Math.min(progress, 95) / 100})`;
+      }, 420);
+
+      try {
+        const report = await requestModelReport();
+        window.clearInterval(timer);
+        renderReport(report);
+        showToast("真实模型评审已生成");
+      } catch (error) {
+        window.clearInterval(timer);
+        renderReport(activePersona);
+        $("#summaryTitle").textContent = "模型请求失败，已展示演示数据";
+        const message = error instanceof Error ? error.message : String(error);
+        $("#summaryText").textContent = `${message.slice(0, 160)}。请确认本地服务已用 ARK_API_KEY 启动。`;
+        showToast("模型暂不可用，已切换演示数据");
+      } finally {
+        $("#runBtn").disabled = false;
+        running = false;
+      }
+    }
+
+    function renderRoleTypes() {
+      const role = roleProfiles[activeRole];
+      $("#subtypeList").innerHTML = role.types.map((type) => `
+        <button class="subtype-chip ${selectedRoleTypes.has(type) ? "active" : ""}" data-type="${type}" aria-pressed="${selectedRoleTypes.has(type)}">${type}</button>
+      `).join("");
+      data.custom.label = `${role.label}·${[...selectedRoleTypes].join("+")}`;
+      $$("#subtypeList .subtype-chip").forEach((button) => {
+        button.addEventListener("click", () => {
+          const type = button.dataset.type;
+          if (selectedRoleTypes.has(type)) {
+            if (selectedRoleTypes.size === 1) {
+              showToast("请至少保留一个角色小类");
+              return;
+            }
+            selectedRoleTypes.delete(type);
+          } else {
+            selectedRoleTypes.add(type);
+          }
+          renderRoleTypes();
+        });
+      });
+    }
+
+    $$("#roleGrid .role-card").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeRole = button.dataset.role;
+        selectedRoleTypes = new Set([roleProfiles[activeRole].types[0]]);
+        $$("#roleGrid .role-card").forEach((item) => {
+          const selected = item === button;
+          item.classList.toggle("active", selected);
+          item.setAttribute("aria-pressed", String(selected));
+        });
+        renderRoleTypes();
+        showToast(`已选择${roleProfiles[activeRole].label}`);
+      });
+    });
+
+    renderRoleTypes();
+
+    $$(".sample").forEach((button) => {
+      button.addEventListener("click", () => {
+        $$(".sample").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        currentImagePath = button.dataset.src;
+        previewImage.src = button.dataset.src;
+        previewImage.alt = `${button.dataset.name}设计稿预览`;
+        $("#taskName").value = button.dataset.task || `${button.dataset.name}设计稿评审`;
+        focusRing.classList.remove("show");
+        pointer.classList.remove("show");
+      });
+    });
+
+    $("#fileInput").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        previewImage.src = reader.result;
+        previewImage.alt = file.name;
+        currentImagePath = "";
+        $$(".sample").forEach((item) => item.classList.remove("active"));
+        showToast("设计稿已载入");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const dropZone = $("#dropZone");
+    ["dragenter", "dragover"].forEach((name) => {
+      dropZone.addEventListener(name, (event) => {
+        event.preventDefault();
+        dropZone.classList.add("dragging");
+      });
+    });
+    ["dragleave", "drop"].forEach((name) => {
+      dropZone.addEventListener(name, (event) => {
+        event.preventDefault();
+        dropZone.classList.remove("dragging");
+      });
+    });
+    dropZone.addEventListener("drop", (event) => {
+      const file = event.dataTransfer.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      const input = $("#fileInput");
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change"));
+    });
+
+    $$(".switch").forEach((button) => {
+      button.addEventListener("click", () => button.classList.toggle("on"));
+    });
+
+    $$(".tab").forEach((button) => {
+      button.addEventListener("click", () => {
+        $$(".tab").forEach((tab) => tab.classList.remove("active"));
+        button.classList.add("active");
+        if (button.dataset.tab === "design") {
+          focusRing.classList.remove("show");
+          pointer.classList.remove("show");
+        } else if (button.dataset.tab === "path") {
+          pointer.classList.add("show");
+          focusRing.classList.remove("show");
+        } else {
+          const report = normalizeClientReport(data[activePersona]);
+          setFocus(report.issues[activeIssueIndex].box);
+        }
+      });
+    });
+
+    $("#zoomRange").addEventListener("input", (event) => {
+      const value = Number(event.target.value);
+      $("#zoomValue").textContent = `${value}%`;
+      $("#phone").style.transform = `scale(${value / 100})`;
+    });
+
+    $("#runBtn").addEventListener("click", runSimulation);
+    $("#resetBtn").addEventListener("click", () => {
+      progressBar.style.transform = "scaleX(0)";
+      $("#metricValue").textContent = "--";
+      $("#metricUsability").textContent = "--";
+      $("#metricBeauty").textContent = "--";
+      $("#scoreText").textContent = "--";
+      $("#summaryTitle").textContent = "等待虚拟用户开始";
+      $("#summaryText").textContent = "选择角色后点击开始模拟，系统会观察用户是否理解页面、能否顺利继续。";
+      $("#reviewState").textContent = "待模拟";
+      $("#reviewState").className = "pill medium";
+      $("#issueCount").textContent = "0 项";
+      $("#stepCount").textContent = "0 步";
+      $("#issueList").innerHTML = '<article class="issue"><div class="issue-head"><h4>尚未生成问题</h4><span class="pill info">提示</span></div><p>开始模拟后，问题会按严重程度排列，并能在设计稿上定位。</p></article>';
+      $("#journeyList").innerHTML = '<div class="journey"><span class="journey-index">1</span><span><strong>准备中</strong><span>等待选择设计稿与画像。</span></span></div>';
+      focusRing.classList.remove("show");
+      pointer.classList.remove("show");
+    });
+
+    $("#exportBtn").addEventListener("click", () => {
+      showToast("报告导出会在下一版接入 PDF/飞书文档");
+    });
+  </script>
+</body>
+</html>
